@@ -227,3 +227,4 @@ data/stickers/
 *.h5
 *.keras
 .DS_Store
+training/colors/out/
