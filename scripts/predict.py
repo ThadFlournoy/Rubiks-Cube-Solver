@@ -54,7 +54,7 @@ def predict_face(model, image):
     return [COLORS[index] for index in class_ids], probabilities.max(axis=1)
 
 
-def annotate_face(image, colors, confidences):
+def annotate_face(image, colors, confidences=None, show_confidence=True):
     result = image.copy()
     cell_size = GRID_SIZE // 3
 
@@ -63,15 +63,18 @@ def annotate_face(image, colors, confidences):
             index = row * 3 + col
             x = GRID_X + col * cell_size + cell_size // 2
             y = GRID_Y + row * cell_size + cell_size // 2
-            text = f"{colors[index]} {confidences[index]:.0%}"
+            text = colors[index]
+            if show_confidence and confidences is not None:
+                text = f"{text} {confidences[index]:.0%}"
+            font_scale = 0.38 if show_confidence else 0.48
             cv2.putText(
                 result, text, (x - 35, y),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.38, (0, 0, 0), 3,
+                cv2.FONT_HERSHEY_SIMPLEX, font_scale, (0, 0, 0), 3,
                 cv2.LINE_AA,
             )
             cv2.putText(
                 result, text, (x - 35, y),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.38, (255, 255, 255), 1,
+                cv2.FONT_HERSHEY_SIMPLEX, font_scale, (255, 255, 255), 1,
                 cv2.LINE_AA,
             )
 

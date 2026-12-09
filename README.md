@@ -13,6 +13,7 @@ scripts/
   capture.py             # live camera preview + save photos of cube faces
   crop_stickers.py       # cuts each photo into 9 sticker images
   predict.py             # predicts the 9 sticker colors in a photo or live camera frame
+  scan_cube.py           # guided six-face scan with turn instructions
 training/
   colors/
     train.py             # trains the sticker color classifier
@@ -189,5 +190,50 @@ python3 scripts/predict.py --image data/raw/mixed/mixed_123.jpg --show
 The model defaults to `training/colors/out/color_model.keras`. Use `--model PATH` to
 load a different trained model. Predictions run on the laptop; the camera board
 only captures and sends the image.
+
+## Guided cube scan
+
+To scan all six faces with on-screen placement and turning instructions, close the
+PlatformIO Serial Monitor and run this from the repository root using the camera's
+actual port:
+
+```bash
+python3 scripts/scan_cube.py --port /dev/cu.usbmodemXXXX
+```
+
+Choose any face as the starting **F** (front) face and keep the cube's layers fixed.
+Align each face with the green 3×3 grid. Press **SPACE** to capture, review the
+predicted color names shown in corrected, unmirrored left-to-right order on the
+face and as a 3×3 text grid, then press
+**SPACE** to accept or **R** to rescan that face. Confidence percentages are kept
+in the scan JSON for diagnostics but are not shown on the review screen. Follow the
+on-screen directions to rotate the whole cube between faces; press **Q** to save
+progress and quit. The live screen also shows a face-map with the next face
+highlighted: turn the whole cube until that side faces the camera, or tilt the
+highlighted U/D face toward the camera for the top/bottom steps.
+
+After all six faces are accepted, their centers are used to map the predicted
+colors into Kociemba's `URFDLB` facelet format. Because this camera mirrors the
+cube horizontally, each captured row is flipped left-to-right for the Kociemba
+facelet string; the original camera-order predictions remain in the scan JSON for
+review. The scan is validated and solved;
+the facelet string, predictions, confidence scores, and move sequence are saved
+as JSON under `data/scans/`. Invalid scans (for example, duplicate center colors
+or impossible sticker counts) are not solved; review the face predictions and
+recapture incorrect faces.
+
+The solution uses standard Singmaster notation: `R` means turn the right face
+clockwise as viewed from that face, and `R'` means counter-clockwise. The solver
+opens an animated move walkthrough after solving. Restore the cube's original
+scan orientation (original **F** facing you, original **U** on top), then follow
+the highlighted face and arrow. Perform that single layer turn on the real cube;
+press **SPACE** when done to continue, **R** to replay the animation, or **Q** to
+quit the walkthrough. A `2` move animates a half-turn.
+
+Run the face-order and camera-mirror conversion regression tests with:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
 
 ---

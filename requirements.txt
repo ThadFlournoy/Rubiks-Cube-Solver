@@ -5,3 +5,4 @@ pyserial
 pyyaml
 scikit-learn
 matplotlib
+kociemba
