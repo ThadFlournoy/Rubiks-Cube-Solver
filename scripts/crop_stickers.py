@@ -1,3 +1,5 @@
+import argparse
+import csv
 from pathlib import Path
 
 import cv2
@@ -12,6 +14,43 @@ OUT_SIZE = 32           # final sticker image size (32x32)
 
 RAW_DIR = Path("data/raw")
 OUT_DIR = Path("data/stickers")
+DEFAULT_LABELS_FILE = Path("data/sticker_labels.csv")
+
+
+def load_labels(path):
+    """Load a CSV with one row per mixed face: photo,c0,c1,...,c8."""
+    if not path.exists():
+        return {}
+
+    valid_labels = set(COLORS)
+    labels = {}
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        required = ["photo"] + [f"c{i}" for i in range(9)]
+        if reader.fieldnames is None:
+            raise ValueError(f"{path} is empty")
+
+        missing = [name for name in required if name not in reader.fieldnames]
+        if missing:
+            raise ValueError(
+                f"{path} is missing columns: {', '.join(missing)}"
+            )
+
+        for line_number, row in enumerate(reader, start=2):
+            photo = row["photo"].strip()
+            if not photo:
+                continue
+
+            sticker_labels = [row[f"c{i}"].strip().lower() for i in range(9)]
+            invalid = sorted(set(sticker_labels) - valid_labels)
+            if invalid:
+                raise ValueError(
+                    f"{path}:{line_number} has unknown color(s): "
+                    f"{', '.join(invalid)}"
+                )
+            labels[photo] = sticker_labels
+
+    return labels
 
 
 def crop_cells(img):
@@ -40,24 +79,52 @@ def make_preview(crops, cols=20):
 
 
 def main():
-    for color in COLORS:
-        photos = sorted((RAW_DIR / color).glob("*.jpg"))
-        out = OUT_DIR / color
-        out.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--labels",
+        type=Path,
+        default=DEFAULT_LABELS_FILE,
+        help="optional per-sticker CSV (default: data/sticker_labels.csv)",
+    )
+    args = parser.parse_args()
+    labels_by_photo = load_labels(args.labels)
 
-        all_crops = []
+    crops_by_color = {color: [] for color in COLORS}
+    for source_color in [*COLORS, "mixed"]:
+        photos = sorted((RAW_DIR / source_color).glob("*.jpg"))
         for photo in photos:
             img = cv2.imread(str(photo))
             if img is None:
                 print(f"  skipping unreadable file {photo}")
                 continue
-            for i, crop in enumerate(crop_cells(img)):
-                cv2.imwrite(str(out / f"{photo.stem}_{i}.png"), crop)
-                all_crops.append(crop)
+            sticker_labels = labels_by_photo.get(photo.name)
+            if sticker_labels is None:
+                if source_color == "mixed":
+                    raise ValueError(
+                        f"Mixed face {photo} has no row in {args.labels}"
+                    )
+                sticker_labels = [source_color] * 9
 
-        if all_crops:
-            cv2.imwrite(str(OUT_DIR / f"preview_{color}.png"), make_preview(all_crops))
-        print(f"{color:7s}: {len(photos)} photos -> {len(all_crops)} stickers")
+            for i, (crop, sticker_label) in enumerate(
+                zip(crop_cells(img), sticker_labels)
+            ):
+                sticker_dir = OUT_DIR / sticker_label
+                sticker_dir.mkdir(parents=True, exist_ok=True)
+                cv2.imwrite(
+                    str(sticker_dir / f"{photo.stem}_{i}.png"),
+                    crop,
+                )
+                crops_by_color[sticker_label].append(crop)
+
+        print(f"{source_color:7s}: {len(photos)} photos")
+
+    for color, crops in crops_by_color.items():
+        if crops:
+            cv2.imwrite(
+                str(OUT_DIR / f"preview_{color}.png"),
+                make_preview(crops),
+            )
+        print(f"{color:7s}: {len(crops)} stickers")
 
 
 if __name__ == "__main__":

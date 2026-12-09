@@ -1,6 +1,6 @@
 # Rubik's Cube Solver
 
-The ESP32-S3 camera reads the cube's faces, a small ML model on the board classifies each sticker's color, and a PC app computes the solution and walks you through it with voice commands.
+The ESP32-S3 camera sends cube-face photos to the laptop over USB. A trained color model classifies each sticker, and a PC app computes the solution and walks you through it with voice commands.
 
 **Team:** Thad Flournoy, Nick Paslay, Noah Hamlet, Jake Crawford
 
@@ -12,6 +12,7 @@ firmware/
 scripts/
   capture.py             # live camera preview + save photos of cube faces
   crop_stickers.py       # cuts each photo into 9 sticker images
+  predict.py             # predicts the 9 sticker colors in a photo or live camera frame
 training/
   colors/
     train.py             # trains the sticker color classifier
@@ -72,10 +73,37 @@ Use a **solved** cube. Each face is a single color, so every photo is labeled au
 Photos are saved to `data/raw/<color>/` with timestamp filenames, so teammates' photos never collide. Commit them:
 
 ```bash
-git add data/raw
+git add data/raw data/sticker_labels.csv
 git commit -m "Add <your name>'s photos"
 git push
 ```
+
+### Capture mixed-face photos
+
+Close the PlatformIO Serial Monitor first. Find the camera's actual serial port:
+
+```bash
+python3 -m serial.tools.list_ports -v
+```
+
+Then, from the repository root, run the mixed capture command using that full port
+path (the example below is a placeholder; replace it with the path from the command
+above):
+
+```bash
+python3 scripts/capture.py --port /dev/cu.usbmodemXXXX --mixed
+```
+
+Press **SPACE** to capture. In the terminal, enter the nine sticker colors in
+top-left-to-bottom-right order, separated by spaces or commas, for example:
+
+```text
+white red green yellow blue orange red white yellow
+```
+
+The photo is saved under `data/raw/mixed/`, and its labels are appended to
+`data/sticker_labels.csv`. Press **Q** in the preview to quit. This mode handles
+mixed faces directly; it does not save them under a single-color folder.
 
 ---
 
@@ -90,6 +118,41 @@ python3 scripts/crop_stickers.py
 
 Then open `data/stickers/preview_<color>.png` and check that every square is a solid patch of that color.
 
+### Training with mixed or imperfect faces
+
+Solved faces remain the default: all nine stickers are labeled with the color
+directory they came from. Mixed-face captures are saved separately in
+`data/raw/mixed/` and receive per-sticker labels during capture.
+
+The capture command creates rows in `data/sticker_labels.csv` automatically. If
+labeling a photo manually, use one row per face:
+
+```csv
+photo,c0,c1,c2,c3,c4,c5,c6,c7,c8
+red_1796430859524.jpg,white,red,green,yellow,blue,orange,red,white,yellow
+```
+
+Each `c0`–`c8` label corresponds to the 3×3 grid from top-left to bottom-right. Use
+`white`, `yellow`, `red`, `orange`, `green`, or `blue`. The photo filename must match
+the file under `data/raw/mixed/` (or another raw color folder for a manually labeled
+photo).
+
+After capturing and labeling, run this from the repository root to regenerate the
+sticker crops (including mixed-face labels) and train the model:
+
+```bash
+python3 scripts/crop_stickers.py && python3 training/colors/train.py
+```
+
+The first command applies the labels in `data/sticker_labels.csv`; the second
+trains on all crops in `data/stickers/`. The trained model is written to
+`training/colors/out/color_model.keras`.
+
+The crop script validates every label and writes each crop into
+`data/stickers/<actual-sticker-color>/`. It errors if it finds an unlabeled photo in
+`data/raw/mixed/`. Keep the face aligned with the green grid in capture mode so each
+crop matches the corresponding label.
+
 ---
 
 ## Training the color model
@@ -101,5 +164,30 @@ python training/colors/train.py
 This prints per-color accuracy and a confusion matrix, and saves the model to `training/colors/out/` (not committed). The training uses a fixed random seed, so the same data gives the same result for everyone.
 
 Watch the **red ↔ orange** cells in the confusion matrix. That's the hardest pair.
+
+## Predicting a cube face
+
+Train the model first. With the camera connected and the PlatformIO Serial Monitor
+closed, run prediction directly from one camera frame:
+
+```bash
+python3 scripts/predict.py --port /dev/cu.usbmodem101
+```
+
+Replace the example port with the board's actual serial port. The script prints a
+live preview with the alignment grid. Press **SPACE** to capture and classify the
+face; press **Q** to quit. The prediction and confidence scores appear in the
+terminal and over the captured face. To save that annotated image, add
+`--output predictions/face.png`.
+
+You can also classify a previously captured 320×240 face photo:
+
+```bash
+python3 scripts/predict.py --image data/raw/mixed/mixed_123.jpg --show
+```
+
+The model defaults to `training/colors/out/color_model.keras`. Use `--model PATH` to
+load a different trained model. Predictions run on the laptop; the camera board
+only captures and sends the image.
 
 ---
