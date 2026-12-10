@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "model": "training/colors/out/color_model.keras",
+  "face_order": [
+    "F",
+    "R",
+    "B",
+    "L",
+    "U",
+    "D"
+  ],
+  "faces": {
+    "F": {
+      "stickers": [
+        "blue",
+        "orange",
+        "red",
+        "blue",
+        "white",
+        "blue",
+        "white",
+        "white",
+        "green"
+      ],
+      "confidence": [
+        0.999782383441925,
+        0.9846186637878418,
+        0.9989249110221863,
+        0.9999879598617554,
+        0.9941554069519043,
+        1.0,
+        0.9663010239601135,
+        0.9969919919967651,
+        1.0
+      ],
+      "center_color": "white"
+    },
+    "R": {
+      "stickers": [
+        "yellow",
+        "yellow",
+        "orange",
+        "green",
+        "blue",
+        "orange",
+        "blue",
+        "green",
+        "blue"
+      ],
+      "confidence": [
+        0.990422785282135,
+        0.8637328743934631,
+        0.9849769473075867,
+        1.0,
+        1.0,
+        0.999829888343811,
+        1.0,
+        1.0,
+        0.9999997615814209
+      ],
+      "center_color": "blue"
+    },
+    "B": {
+      "stickers": [
+        "orange",
+        "yellow",
+        "green",
+        "red",
+        "yellow",
+        "white",
+        "green",
+        "white",
+        "yellow"
+      ],
+      "confidence": [
+        0.9942597150802612,
+        0.9691140055656433,
+        0.8205117583274841,
+        0.9989836812019348,
+        0.9972102046012878,
+        0.9983378648757935,
+        1.0,
+        0.9989308714866638,
+        0.9928967356681824
+      ],
+      "center_color": "yellow"
+    },
+    "L": {
+      "stickers": [
+        "green",
+        "orange",
+        "blue",
+        "red",
+        "green",
+        "white",
+        "white",
+        "green",
+        "red"
+      ],
+      "confidence": [
+        0.9999943971633911,
+        0.9994093775749207,
+        1.0,
+        0.9983065724372864,
+        1.0,
+        0.9991045594215393,
+        0.9967447519302368,
+        1.0,
+        0.9994590878486633
+      ],
+      "center_color": "green"
+    },
+    "U": {
+      "stickers": [
+        "orange",
+        "blue",
+        "yellow",
+        "red",
+        "orange",
+        "green",
+        "white",
+        "yellow",
+        "white"
+      ],
+      "confidence": [
+        0.9932217597961426,
+        0.9999586939811707,
+        0.953214168548584,
+        0.9994020462036133,
+        0.9965295791625977,
+        1.0,
+        0.9983546733856201,
+        0.9620599746704102,
+        0.9989594221115112
+      ],
+      "center_color": "orange"
+    },
+    "D": {
+      "stickers": [
+        "red",
+        "orange",
+        "orange",
+        "yellow",
+        "red",
+        "red",
+        "red",
+        "blue",
+        "yellow"
+      ],
+      "confidence": [
+        0.9993123412132263,
+        0.9995691776275635,
+        0.9995009899139404,
+        0.9988730549812317,
+        0.9997155070304871,
+        0.9996671080589294,
+        0.9994081854820251,
+        1.0,
+        0.9963577389717102
+      ],
+      "center_color": "red"
+    }
+  },
+  "facelets_urfdlb": "BRULUDFBFUBBURLRLRDURRFRLFFUUDDDBBRDRULFLDDLFLBUFBDBFL",
+  "solution": "D2 F' B L' B L D B2 D' L' U2 L2 B2 L2 U D L2 B2 U2"
+}

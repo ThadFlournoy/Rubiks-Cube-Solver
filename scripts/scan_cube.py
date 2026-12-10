@@ -12,6 +12,7 @@ import tensorflow as tf
 
 from capture import COLORS, draw_grid
 from predict import MODEL_PATH, annotate_face, decode_frame, predict_face
+# a lot of this is hardcoded because the scan is guided and the orientation is fixed.
 
 FACE_STEPS = [
     ("F", ["Choose any face as FRONT and align it inside the grid.",
