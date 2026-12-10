@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "status": "in_progress",
+  "model": "training/colors/out/color_model.keras",
+  "face_order": [
+    "F",
+    "R",
+    "B",
+    "L",
+    "U",
+    "D"
+  ],
+  "faces": {}
+}

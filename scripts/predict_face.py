@@ -22,7 +22,7 @@ DISPLAY_COLORS = {
 }
 
 
-def predict_face(model, image):
+def predict_face(model, image): # predicts the color of each sticker on the cube face using the trained model
     crops = crop_cells(image)
 
     images = np.array([
@@ -44,7 +44,7 @@ def predict_face(model, image):
     return predictions
 
 
-def display_results(predictions):
+def display_results(predictions): # displays the predicted colors and their confidence levels in a grid format
     canvas = np.zeros((390, 360, 3), dtype=np.uint8)
 
     print("\nPredicted cube face:")

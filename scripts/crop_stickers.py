@@ -12,31 +12,31 @@ CELL = GRID_SIZE // 3   # size of one sticker square (60 px)
 MARGIN = 12             # trim this much off each side to avoid the black borders
 OUT_SIZE = 32           # final sticker image size (32x32)
 
-RAW_DIR = Path("data/raw")
-OUT_DIR = Path("data/stickers")
+RAW_DIR = Path("data/raw") # directory for the full size images.
+OUT_DIR = Path("data/stickers") # output directory
 DEFAULT_LABELS_FILE = Path("data/sticker_labels.csv")
 
 
-def load_labels(path):
+def load_labels(path):#loads labesl from csv file and returns the dict of a photo
     """Load a CSV with one row per mixed face: photo,c0,c1,...,c8."""
-    if not path.exists():
+    if not path.exists(): 
         return {}
 
-    valid_labels = set(COLORS)
+    valid_labels = set(COLORS) # create a set of valid colors to check against
     labels = {}
-    with path.open(newline="", encoding="utf-8") as handle:
+    with path.open(newline="", encoding="utf-8") as handle: # open file and read it
         reader = csv.DictReader(handle)
-        required = ["photo"] + [f"c{i}" for i in range(9)]
+        required = ["photo"] + [f"c{i}" for i in range(9)] 
         if reader.fieldnames is None:
             raise ValueError(f"{path} is empty")
 
-        missing = [name for name in required if name not in reader.fieldnames]
+        missing = [name for name in required if name not in reader.fieldnames] 
         if missing:
             raise ValueError(
                 f"{path} is missing columns: {', '.join(missing)}"
             )
 
-        for line_number, row in enumerate(reader, start=2):
+        for line_number, row in enumerate(reader, start=2): # process each label
             photo = row["photo"].strip()
             if not photo:
                 continue
@@ -53,7 +53,7 @@ def load_labels(path):
     return labels
 
 
-def crop_cells(img):
+def crop_cells(img): # crops image into 9 squares and create them as a list of images.
     """Cut one cube-face photo into 9 sticker images."""
     crops = []
     for row in range(3):
@@ -67,7 +67,7 @@ def crop_cells(img):
     return crops
 
 
-def make_preview(crops, cols=20):
+def make_preview(crops, cols=20): # allows for user to see verification before submitting.
     """Tile crops into one big image so you can eyeball them."""
     crops = crops[:200]
     blank = np.zeros_like(crops[0])

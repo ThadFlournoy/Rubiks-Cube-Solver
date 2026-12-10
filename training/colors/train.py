@@ -18,15 +18,15 @@ VAL_FRACTION = 0.2
 
 
 def set_seed():
-    random.seed(SEED)
-    np.random.seed(SEED)
+    random.seed(SEED) # allows for repoducibility or results
+    np.random.seed(SEED) 
     tf.keras.utils.set_random_seed(SEED)
     tf.config.experimental.enable_op_determinism()
 
 
 def load_data():
     """Load every sticker crop. Returns images, labels, and which photo each came from."""
-    images, labels, photo_ids = [], [], []
+    images, labels, photo_ids = [], [], [] # organized stickers into 3 different lists and then return arrays of them
     for label, color in enumerate(COLORS):
         for path in sorted((DATA_DIR / color).glob("*.png")):
             img = cv2.imread(str(path))
@@ -38,7 +38,7 @@ def load_data():
     return np.array(images, dtype=np.uint8), np.array(labels), np.array(photo_ids)
 
 
-def split_by_photo(labels, photo_ids):
+def split_by_photo(labels, photo_ids): # split the data into training and validation sets
     """Put ~20% of each color's PHOTOS in validation (all 9 stickers of a photo stay together)."""
     rng = random.Random(SEED)
     val_photos = set()
@@ -51,7 +51,7 @@ def split_by_photo(labels, photo_ids):
     return ~is_val, is_val
 
 
-def augment(img, label):
+def augment(img, label): # apply random transformations to the image to increase the diversity of the training data
     img = tf.cast(img, tf.float32)
     img = tf.image.random_brightness(img, max_delta=40)
     img = tf.image.random_contrast(img, 0.7, 1.3)
@@ -62,7 +62,7 @@ def augment(img, label):
     return img, label
 
 
-def build_model():
+def build_model(): # build the model
     layers = tf.keras.layers
     inputs = tf.keras.Input(shape=(IMG_SIZE, IMG_SIZE, 3))
     x = layers.Rescaling(1.0 / 255)(inputs)

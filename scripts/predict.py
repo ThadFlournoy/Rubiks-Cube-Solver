@@ -15,7 +15,7 @@ FRAME_WIDTH = 320
 FRAME_HEIGHT = 240
 
 
-def load_frame(image_path, port):
+def load_frame(image_path, port): # loads frame from image on desired port
     if image_path is not None:
         image = cv2.imread(str(image_path))
         if image is None:
@@ -25,7 +25,7 @@ def load_frame(image_path, port):
     raise ValueError("A serial frame must be captured with capture_and_predict")
 
 
-def decode_frame(connection):
+def decode_frame(connection):# decodes the frame from the serial connection and returns it as an image.
     image = cv2.imdecode(
         np.frombuffer(grab_frame(connection), np.uint8),
         cv2.IMREAD_COLOR,
@@ -35,7 +35,7 @@ def decode_frame(connection):
     return image
 
 
-def predict_face(model, image):
+def predict_face(model, image): # predicts the color of each sticker on the cube face using the trained model
     if image is None:
         raise ValueError("Camera returned an unreadable image")
     if image.shape[:2] != (FRAME_HEIGHT, FRAME_WIDTH):
@@ -54,7 +54,7 @@ def predict_face(model, image):
     return [COLORS[index] for index in class_ids], probabilities.max(axis=1)
 
 
-def annotate_face(image, colors, confidences=None, show_confidence=True):
+def annotate_face(image, colors, confidences=None, show_confidence=True): # annotates the image with the predicted colors and their confidence levels.
     result = image.copy()
     cell_size = GRID_SIZE // 3
 
@@ -81,7 +81,7 @@ def annotate_face(image, colors, confidences=None, show_confidence=True):
     return result
 
 
-def print_prediction(colors, confidences):
+def print_prediction(colors, confidences): # prints the predicted colors and their confidence levels in a grid format
     print("Predicted face (top-left to bottom-right):")
     for row in range(3):
         start = row * 3
@@ -92,7 +92,7 @@ def print_prediction(colors, confidences):
         print(" ".join(f"{confidence:.0%}" for confidence in confidences[start:start + 3]))
 
 
-def capture_and_predict(model, port, output_path):
+def capture_and_predict(model, port, output_path):# captures an image from the camera, predicts the colors of the stickers on the cube face, and optionally saves an annotated image with the predictions.
     try:
         with serial.Serial(port, 115200, timeout=3) as connection:
             time.sleep(1)
